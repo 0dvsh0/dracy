@@ -52,7 +52,7 @@ traces pointed).
 
 ### Conversations: the task that wouldn't end
 
-![Conversations view for 012_retry_delay, v1: 15 turns, tokens climbing per turn](submission/screenshots/01-conversations-v1-retry-spiral.png)
+![Conversations view for 012_retry_delay, v1: 15 turns, tokens climbing per turn](submission/screenshots/sentry-012-v1-conversation-post.jpg)
 
 Conversation `v1-baseline-012_retry_delay-cd22aa4a` is the smoking gun.
 Turn 6 runs `run_pytest`: smoke tests pass. A sane agent stops. This one
@@ -71,7 +71,7 @@ spend.
 
 ### Tools: the silence itself
 
-![Tools view filtered to tool spans, v1-baseline](submission/screenshots/02-tools-v1-broken-call.png)
+![Agents overview with Tool Calls widget, all runs](submission/screenshots/sentry-agents-list-post.jpg)
 
 Across 158 v1 tool calls there was not one exception — three deliberately
 ambiguous tasks (identical lines in four discount functions, a
@@ -87,7 +87,7 @@ the compounding half of the story: `002_text_stats` (23,549 tokens, 90s)
 re-reads a 23-case verbose suite and re-sends raw `pytest -vv` dumps every
 turn. Nothing is "broken" — history policy is just expensive.
 
-![AI Spans waterfall for a v1 trace showing chat spans growing as output accumulates](submission/screenshots/03-ai-spans-waterfall-v1.png)
+![Timeline waterfall for a v1 conversation showing chat spans growing as output accumulates](submission/screenshots/sentry-012-v1-timeline-post.jpg)
 
 Baseline aggregates (`v1-baseline`, 27 tasks): **27/27 passed**, 307,130
 total tokens (avg 8,387 in / 2,988 out per task), p95 latency 90.0s.
@@ -127,7 +127,7 @@ run files committed/summarized in the repo, not cherry-picked bests.
 | Avg turns / task | 5.59 | 5.26 | −5.9% |
 | Tool calls (exceptions) | 158 (0) | 148 (0) | −10 calls |
 
-![Models view, muse-ember-1.1, per release](submission/screenshots/04-overview-models-v1-vs-v2.png)
+![Before/after token bars and table from the live demo explorer](submission/screenshots/demo-bars-table.jpg)
 
 Task 012 alone: 15 → 6 turns, 80,535 → 11,214 tokens (−86%), 230s → 22s —
 and it *finished* this time. Note what didn't move: pass rate. It was

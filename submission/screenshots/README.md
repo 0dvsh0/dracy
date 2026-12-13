@@ -1,3 +1,16 @@
+# Captured screenshots (final set, captured via the user's Edge session)
+
+Originals (full window) and `-post.jpg` crops (browser chrome/bookmarks removed):
+
+- `sentry-agents-list-post.jpg` — Agents overview: cost/tools/runs widgets + conversations
+- `sentry-012-v1-conversation-post.jpg` — v1 012 conversation (15 calls, 80K tokens, Errors 0)
+- `sentry-012-v1-timeline-post.jpg` — v1 012 Timeline waterfall, per-turn tokens climbing
+- `sentry-012-v1-end3-post.jpg` — v1 012 mid-transcript + execute_tool span detail drawer
+- `sentry-llm-calls-post.jpg` — LLM Calls tab (muse-ember-1.1 rows)
+- `sentry-012-v2-conversation-post.jpg` — v2 012 conversation (6 calls, 11K, harness finish message)
+- `demo-hero-kpis.jpg`, `demo-bars-table.jpg`, `demo-explorer-012.jpg` — live demo captures
+- Recorded walkthrough: `submission/demo-90s.mp4` (96.7s, assembled from the captures above)
+
 # Sentry screenshots to capture (annotated callouts added in the post)
 
 Filter every shot to the release named. Suggested frames:

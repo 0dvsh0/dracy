@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Traced with Sentry: Waste Tokens, Cut — v1 vs v2 Agent + Eval Explorer</title>
+<style>
+  :root{--bg:#17141f;--panel:#221e30;--ink:#f2eefc;--mut:#b7aed1;--acc:#8f7bff;--good:#3ddc97;--bad:#ff7a93;--line:#3a3352}
+  *{box-sizing:border-box} body{margin:0;font:16px/1.55 system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+  header,main{max-width:1080px;margin:0 auto;padding:24px 20px}
+  h1{font-size:2rem;line-height:1.15;margin:.2em 0} h2{margin-top:2em} .mut{color:var(--mut)} .acc{color:var(--acc)}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:18px 0}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+  .card b{font-size:1.55rem;display:block} .card span{color:var(--mut);font-size:.9rem}
+  .delta{color:var(--good);font-weight:700}
+  table{width:100%;border-collapse:collapse;font-size:.92rem} th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
+  th{color:var(--mut)} .pass{color:var(--good);font-weight:700} .fail{color:var(--bad);font-weight:700}
+  .barwrap{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;margin:10px 0}
+  .bar{height:14px;border-radius:7px;background:var(--acc);margin:6px 0}
+  .bar.v1{background:#ff5470}.bar.v2{background:#3ddc97}
+  select,button{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+  pre{background:#120f1a;border:1px solid var(--line);border-radius:12px;padding:14px;overflow:auto;max-height:340px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:760px){.grid{grid-template-columns:1fr}}
+  code{background:#120f1a;padding:1px 6px;border-radius:6px}
+</style>
+</head>
+<body>
+<header>
+  <p class="acc"><b>Sentry Agent Tracing Challenge</b> · zero-login demo — no account, no GPU, no clone needed</p>
+  <h1 id="headline">I traced my open-weight coding agent with Sentry and cut the waste.</h1>
+  <p class="mut">Same model, same 24 deterministic bug-fix tasks, two Sentry releases:
+     <code>v1-baseline</code> (naive agent) vs <code>v2-fixed</code> (agent fixed only where v1 traces showed waste/failure).
+     Every number below comes from the real runs exported in <code>eval/results/</code> and visible in Sentry.</p>
+  <div class="cards" id="kpis"></div>
+</header>
+<main>
+  <h2>Token waste per task (v1 vs v2)</h2>
+  <div class="barwrap" id="bars"></div>
+
+  <h2>Before / after table</h2>
+  <div style="overflow:auto"><table id="summary"></table></div>
+
+  <h2>Trace &amp; eval explorer</h2>
+  <p class="mut">Pick a task to see its scrubbed run record in both releases: turns, tool calls/errors, tokens, latency and the verifier tail.</p>
+  <label>Task <select id="taskpick"></select></label>
+  <div class="grid"><div><h3 class="fail">v1-baseline</h3><pre id="v1rec">—</pre></div>
+  <div><h3 class="pass">v2-fixed</h3><pre id="v2rec">—</pre></div></div>
+
+  <h2>How to read the Sentry story</h2>
+  <ol>
+    <li><b>Conversations</b> — one conversation per task (<code>gen_ai.conversation.id</code>) replays every model/tool turn.</li>
+    <li><b>Tools</b> — <code>execute_tool</code> spans expose broken calls (status <code>error</code> + <code>error.type</code>).</li>
+    <li><b>AI Spans / Overview</b> — <code>chat</code> spans show input tokens compounding turn after turn when raw tool output is re-sent.</li>
+    <li><b>Models</b> — per-model token totals make the before/after delta undeniable.</li>
+  </ol>
+  <p class="mut">Reproduce: <code>python eval/run_eval.py --release v1-baseline --agent v1</code> then
+  <code>python eval/run_eval.py --release v2-fixed --agent v2</code> (see repo README).</p>
+</main>
+<script src="data.js"></script>
+<script>
+const D = window.DEMO_DATA || {runs:{}, tasks:[]};
+const fmt = n => (n==null?"—":Number(n).toLocaleString());
+const byTask = id => (D.tasks||[]).find(t=>t.task_id===id) || {};
+function kpi(label, v1, v2, format, invert){
+  let d = ""; if (v1!=null && v2!=null){ const diff=v1-v2; const pct=v1? (diff/v1*100):0;
+    d = `<div class="delta">${diff===0?"no change":(invert? (diff>0?"▼ ":"▲ "):(diff>0?"▼ ":"▲ "))}${Math.abs(pct).toFixed(1)}%</div>`; }
+  return `<div class="card"><b>${format(v1)}</b><span>${label} (v1)</span><div class="card"><b>${format(v2)}</b><span>${label} (v2)</span></div>${d}</div>`;
+}
+const A = D.aggregates || {};
+document.getElementById("kpis").innerHTML = [
+  kpi("pass rate", A.v1?.pass_rate, A.v2?.pass_rate, v=>v==null?"—":(v*100).toFixed(1)+"%"),
+  kpi("avg total tokens / task", A.v1?.avg_total_tokens, A.v2?.avg_total_tokens, fmt),
+  kpi("p95 latency / task (s)", A.v1?.p95_latency_s, A.v2?.p95_latency_s, v=>v==null?"—":v.toFixed(1)),
+  kpi("tool error rate", A.v1?.tool_error_rate, A.v2?.tool_error_rate, v=>v==null?"—":(v*100).toFixed(1)+"%"),
+  kpi("avg turns / task", A.v1?.avg_turns, A.v2?.avg_turns, v=>v==null?"—":v.toFixed(1)),
+].join("");
+const maxTok = Math.max(A.v1?.avg_total_tokens||0, A.v2?.avg_total_tokens||0, 1);
+document.getElementById("bars").innerHTML =
+  `<div>v1-baseline — ${fmt(A.v1?.avg_total_tokens)} tokens/task</div><div class="bar v1" style="width:${100*(A.v1?.avg_total_tokens||0)/maxTok}%"></div>`+
+  `<div>v2-fixed — ${fmt(A.v2?.avg_total_tokens)} tokens/task</div><div class="bar v2" style="width:${100*(A.v2?.avg_total_tokens||0)/maxTok}%"></div>`;
+const rows = [["metric","v1-baseline","v2-fixed"],
+ ["tasks", A.v1?.total, A.v2?.total],["passed", A.v1?.passed, A.v2?.passed],
+ ["pass rate", A.v1&&fmt((A.v1.pass_rate*100).toFixed(1)+"%"), A.v2&&fmt((A.v2.pass_rate*100).toFixed(1)+"%")],
+ ["total tokens", A.v1?.total_tokens, A.v2?.total_tokens],
+ ["avg tokens/task", A.v1?.avg_total_tokens, A.v2?.avg_total_tokens],
+ ["p95 latency (s)", A.v1?.p95_latency_s, A.v2?.p95_latency_s],
+ ["tool calls", A.v1?.tool_calls, A.v2?.tool_calls],["tool errors", A.v1?.tool_errors, A.v2?.tool_errors],
+ ["tool error rate", A.v1&&fmt((A.v1.tool_error_rate*100).toFixed(1)+"%"), A.v2&&fmt((A.v2.tool_error_rate*100).toFixed(1)+"%")]];
+document.getElementById("summary").innerHTML =
+  rows.map((r,i)=>`<tr>${r.map(c=>i?`<td>${c??"—"}</td>`:`<th>${c}</th>`).join("")}</tr>`).join("");
+const pick = document.getElementById("taskpick");
+pick.innerHTML = (D.tasks||[]).map(t=>`<option>${t.task_id}</option>`).join("");
+function show(id){
+  const t = byTask(id);
+  const line = (label, r) => r ? `${label}\npassed: ${r.passed}\nturns: ${r.turns}  tool_calls: ${r.tool_calls}  tool_errors: ${r.tool_errors}\ninput_tokens: ${r.input_tokens}  output_tokens: ${r.output_tokens}\nlatency_s: ${r.latency_s}\nconversation: ${r.conversation_id}\nagent_error: ${r.agent_error||"—"}\n\nverifier tail:\n${(r.verifier_output||"").slice(-1200)}` : `${label}: no run recorded`;
+  document.getElementById("v1rec").textContent = line("v1-baseline", t.v1);
+  document.getElementById("v2rec").textContent = line("v2-fixed", t.v2);
+}
+pick.onchange = () => show(pick.value);
+if (pick.value) show(pick.value);
+</script>
+</body>
+</html>

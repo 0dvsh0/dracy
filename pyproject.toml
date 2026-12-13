@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dracy-sentry-agent"
+version = "0.1.0"
+description = "Open-weight coding agent evaluated with Sentry Agent Tracing (Phase 1: instrumentation smoke gate)"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "sentry-sdk>=3.0.0",
+    "openai>=1.55",
+    "python-dotenv>=1.0",
+    # Runtime, not dev-only: the run_pytest tool and the eval verifier shell out to it.
+    "pytest>=8",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["src*"]

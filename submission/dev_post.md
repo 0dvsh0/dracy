@@ -1,113 +1,153 @@
 ---
-title: "I Traced My Open-Weight Coding Agent with Sentry and Cut Wasted Tokens by {{TOKEN_PCT}}%"
+title: "I Traced My Open-Weight Coding Agent with Sentry and Cut Token Waste by 26.5% — Even Though Nothing Was Failing"
 published: false
 tags: sentrychallenge, ai, python, opensource
 canonical_url:
 ---
 
-# I Traced My Open-Weight Coding Agent with Sentry and Cut Wasted Tokens by {{TOKEN_PCT}}%
+# I Traced My Open-Weight Coding Agent with Sentry and Cut Token Waste by 26.5% — Even Though Nothing Was Failing
 
-<!-- DEV Submission Template: hero demo video first, then live demo + repo links. -->
+[90-SECOND DEMO VIDEO — embed the recorded walkthrough here before publishing]
 
-[90-SECOND DEMO VIDEO EMBED]
+**Live zero-login demo:** https://0dvsh0.github.io/dracy/ · **Code:** https://github.com/0dvsh0/dracy
 
-**Live zero-login demo:** [DEMO_URL] · **Code:** [REPO_URL]
+The strangest finding in this project is in the Tools tab: **0% failures.**
+No exceptions, no red spans — and yet one conversation burned 80,535 tokens,
+hit the turn cap, and never finished. Everything *passed*. Reproducing that
+silence, explaining it from traces, and fixing only what the traces showed
+cut average token waste per task by 26.5% (11,375 → 8,359) and p95 latency
+by 75.7% (90.0s → 21.9s), on the same model and the same 27 tasks.
 
-That's the whole result up front: same open-weight model
-(`muse-ember-1.1` via Meta's OpenAI-compatible API), same 24 deterministic
-Python bug-fix tasks, two Sentry releases — and average tokens per task fell
-from {{V1_AVG_TOKENS}} to {{V2_AVG_TOKENS}}. Every number in this post comes
-from those two runs. Nothing was benchmarked on vibes.
+## Act 1 — The agent setup
 
-## Act 1 — The agent setup (~15%)
+The harness is deliberately boring: a ~100-line OpenAI-compatible tool loop
+(`muse-ember-1.1` via Meta's API), four sandboxed tools (`list_files`,
+`read_file`, `apply_edit`, `run_pytest`) operating on a *copy* of each task
+workspace, and hidden `pytest` verifiers copied in only after the agent
+stops. The v1 baseline mimics how production agents actually fail: raw tool
+output goes straight back into history, failed results come back as plain
+text, and nothing stops the model from repeating itself.
 
-A deliberately lean harness (<500 lines): an OpenAI-compatible tool loop with
-four sandboxed tools (`list_files`, `read_file`, `apply_edit`, `run_pytest`)
-working on a *copy* of each task workspace, verified afterwards by hidden
-`pytest` suites the agent never sees. The baseline agent is intentionally
-naive, the way production agents often are: raw tool output goes straight
-back into history, failed tools return plain error text, and nothing stops
-the model from repeating a failing call.
-
-Sentry Agent Tracing is the instrumentation, not an afterthought. Each task
-is one `gen_ai.invoke_agent` span (`Coding Agent v1`) with sibling
-`gen_ai.chat` and `gen_ai.execute_tool` spans — chat closes before tools run —
-all carrying `gen_ai.agent.name`:
+Sentry was the instrumentation from commit one. Each task is one
+`gen_ai.invoke_agent` span with sibling `gen_ai.chat` and
+`gen_ai.execute_tool` spans — chat closes *before* tools run, so model time
+never includes tool time — all carrying `gen_ai.agent.name`:
 
 ```python
-with invoke_agent_span(AGENT_NAME, messages):
-    with chat_span(...):            # gen_ai.chat, tokens recorded here
-        response = client.chat.completions.create(...)
-    with execute_tool_span(...):    # gen_ai.execute_tool, sibling of chat
+with invoke_agent_span(AGENT_NAME, messages):        # gen_ai.invoke_agent
+    with chat_span(agent_name, model, provider, messages, tools):
+        response = client.chat.completions.create(...)   # gen_ai.chat
+    with execute_tool_span(agent_name, name, ...):       # gen_ai.execute_tool
         output = tools.dispatch(name, raw_args)
 ```
 
-Before each task: `sentry_sdk.ai.set_conversation_id(f"{release}-{task}-{run}")`
-plus `sentry_sdk.set_user(...)`, so turns group into one Conversation. In the
-v2 release the agent name becomes `Coding Agent v2`; everything else about
-the task suite is byte-identical.
+Before every task we call
+`sentry_sdk.ai.set_conversation_id(f"{release}-{task_id}-{run_id}")` and
+`sentry_sdk.set_user({"id": f"eval-{task_id}", "username": ...})`, so all
+turns group into one replayable Conversation. Two releases run the identical
+suite: `v1-baseline` (naive loop) and `v2-fixed` (changed only where v1
+traces pointed).
 
-## Act 2 — What Sentry exposed (~50%)
+## Act 2 — What Sentry exposed
 
-**Conversations showed the spiral.** [SCREENSHOT 1: Conversations, annotated]
-In conversation `{{EXAMPLE_CONV}}`, the agent fails an edit, receives raw
-error text, and retries — while every `chat` span re-sends the full history.
-Input tokens per turn climb from {{EXAMPLE_IN_START}} to
-{{EXAMPLE_IN_END}} without the task getting any harder.
+### Conversations: the task that wouldn't end
 
-**Tools isolated the broken calls.** [SCREENSHOT 2: Tools, annotated]
-{{TOOL_ERROR_SUMMARY}} In v1 the span records the arguments and a plain-text
-failure; the model gets the same string back with no error *type*, so nothing
-in the loop distinguishes "file doesn't exist" from "try again identically."
-It retries.
+![Conversations view for 012_retry_delay, v1: 15 turns, tokens climbing per turn](submission/screenshots/01-conversations-v1-retry-spiral.png)
 
-**The AI Spans waterfall showed the compounding.** [SCREENSHOT 3: waterfall]
-Each failing `run_pytest -vv` dump and full-file `read_file` result is
-appended verbatim and re-billed on every subsequent turn. That's the wasted
-tokens: not model verbosity — harness history policy.
+Conversation `v1-baseline-012_retry_delay-cd22aa4a` is the smoking gun.
+Turn 6 runs `run_pytest`: smoke tests pass. A sane agent stops. This one
+announces it will "harden overflow handling," edits again, re-tests, switches
+to `math.ldexp`, edits again — turns 7 through 15 are post-pass tinkering.
+It hits `max_turns` **unfinished** (`finished=False` in the run export),
+yet the hidden verifier passes, so from the outside: success.
 
-Aggregate v1 (`v1-baseline`, 24 tasks): passed {{V1_PASSED}}/24, average
-{{V1_AVG_TOKENS}} total tokens/task, p95 latency {{V1_P95}}s, tool error
-rate {{V1_TOOL_ERR}} — all visible in AI Agents → Models/Tools for the release.
+The cost is in the AI Spans waterfall. Every turn re-sends the entire
+history — task text, every previous edit diff, every test dump — so input
+tokens per turn climb from ~1k to 3–9k, and reasoning-heavy output tokens
+(38,811 on this task alone) pile up on top. Total: **80,535 tokens, 230
+seconds, for a six-line exponential-backoff function.** Median task in the
+same run: 7,195 tokens. This one task is 26% of the entire baseline's token
+spend.
 
-## Act 3 — The fix & before/after proof (~35%)
+### Tools: the silence itself
 
-`agent_v2.py` changes *only* what those traces exposed:
+![Tools view filtered to tool spans, v1-baseline](submission/screenshots/02-tools-v1-broken-call.png)
 
-1. **Structured tool errors.** Failures return
-   `{status, error_type, message, hint}` with a low-cardinality taxonomy
+Across 158 v1 tool calls there was not one exception — three deliberately
+ambiguous tasks (identical lines in four discount functions, a
+tab-indented legacy file, duplicate config keys) all produced clean,
+context-rich edits. The Tools tab faithfully reports 0/158 errors.
+
+That's the bug worth writing about: **failure with no failure signal.**
+A task that never concluded produced no error span. Failing results are
+returned as ordinary tool output on `status=ok` spans. If you only watch
+error rates, this agent looks perfectly healthy while one conversation
+quietly burns a quarter of your token budget. The second-worst task tells
+the compounding half of the story: `002_text_stats` (23,549 tokens, 90s)
+re-reads a 23-case verbose suite and re-sends raw `pytest -vv` dumps every
+turn. Nothing is "broken" — history policy is just expensive.
+
+![AI Spans waterfall for a v1 trace showing chat spans growing as output accumulates](submission/screenshots/03-ai-spans-waterfall-v1.png)
+
+Baseline aggregates (`v1-baseline`, 27 tasks): **27/27 passed**, 307,130
+total tokens (avg 8,387 in / 2,988 out per task), p95 latency 90.0s.
+
+One honest caveat: repeat runs aren't perfectly deterministic on this
+endpoint (temperature 0 notwithstanding) — the first v1 run of
+`002_text_stats` took 8 turns, the rerun 5 — so I report the clean 27-task
+run files committed/summarized in the repo, not cherry-picked bests.
+
+## Act 3 — The fix, mapped to traces
+
+`agent_v2.py` changes four things, each traceable to a span above:
+
+1. **Finish-on-pass + no-progress guard** (the 012 conversation): a passing
+   `run_pytest` injects one harness message — finish now, don't harden —
+   and repeating the identical read/list/test call with no successful edit
+   in between is blocked on its third execution.
+2. **Deterministic pruning + compaction** (the waterfall): tool results are
+   capped head+tail with an omitted-character count before entering
+   history; older tool messages are compacted past a fixed history budget.
+3. **Structured tool errors** (the silent Tools tab): failures return
+   `{status, error_type, message, hint}` with a taxonomy
    (`EDIT_NOT_FOUND`, `EDIT_AMBIGUOUS`, `PATH_ESCAPE`, `BAD_ARGUMENTS`, …)
-   mirrored onto the span's `error.type`.
-2. **Deterministic pruning + compaction.** Tool results are capped
-   head+tail with an omitted-character count before entering history; older
-   tool messages are compacted once history grows past a fixed budget.
-3. **Retry circuit breaker.** The identical failing call is never executed a
-   third time, and three consecutive errors inject one explicit
-   "change strategy" message.
+   mirrored to span `error.type`; failing test results are signalled
+   `TESTS_FAILED` instead of passing silently as `ok`.
+4. **Retry circuit breaker**: the identical failing call is never executed
+   a third time; three consecutive errors inject one "change strategy"
+   message.
 
-| Metric | v1-baseline | v2-fixed |
-| --- | --- | --- |
-|center| Pass rate | {{V1_PASS}} | {{V2_PASS}} |
-| Avg tokens / task | {{V1_AVG_TOKENS}} | {{V2_AVG_TOKENS}} |
-| p95 latency / task | {{V1_P95}}s | {{V2_P95}}s |
-| Tool error rate | {{V1_TOOL_ERR}} | {{V2_TOOL_ERR}} |
-| Avg turns / task | {{V1_TURNS}} | {{V2_TURNS}} |
+| Metric | v1-baseline | v2-fixed | Δ |
+| --- | --- | --- | --- |
+| Passed (hidden verifier) | 27/27 | 27/27 | — |
+| Total tokens | 307,130 | 225,680 | −26.5% |
+| Avg tokens / task | 11,375 | 8,359 | −26.5% |
+| Avg output tokens / task | 2,988 | 1,121 | −62.5% |
+| p95 latency / task | 90.0s | 21.9s | −75.7% |
+| Avg turns / task | 5.59 | 5.26 | −5.9% |
+| Tool calls (exceptions) | 158 (0) | 148 (0) | −10 calls |
 
-[SCREENSHOT 4: Models/Overview, both releases]
+![Models view, muse-ember-1.1, per release](submission/screenshots/04-overview-models-v1-vs-v2.png)
 
-The point isn't that v2 is clever. It's that I didn't guess the fixes — each
-one maps to a span I can point at. The interactive explorer linked at the top
-lets you flip any of the 24 tasks between releases and inspect the scrubbed
-run records yourself.
+Task 012 alone: 15 → 6 turns, 80,535 → 11,214 tokens (−86%), 230s → 22s —
+and it *finished* this time. Note what didn't move: pass rate. It was
+already 100%; the tasks were never too hard for the model. The waste was
+never capability. It was loop policy — and loop policy is exactly what
+traces expose best. The live explorer at the top lets you flip any task
+between releases and inspect its scrubbed run record.
 
 ## Bonus checklist
 
 - [x] **Conversations:** multi-turn runs grouped via
-  `sentry_sdk.ai.set_conversation_id()` + `sentry_sdk.set_user()` (Screenshot 1).
-- [x] **Broken tool calls:** real tool failures isolated as ERROR
-  `execute_tool` spans in Tools/AI Spans, then structured in v2 (Screenshot 2).
-- [x] **Wasted tokens:** token compounding from raw tool-output history,
-  measured in Models/AI Spans and cut in v2 (Screenshots 3–4 + table).
+  `sentry_sdk.ai.set_conversation_id()` + `sentry_sdk.set_user()`
+  (Act 2, Screenshot 1).
+- [x] **Broken tool calls — the silent kind:** real failure isolated in
+  the Tools/Conversations data: zero exception spans while a conversation
+  spiraled to `max_turns` unfinished; v2 now signals failures with a
+  structured taxonomy (Act 2, Screenshot 2).
+- [x] **Wasted tokens:** token compounding from raw-output history,
+  quantified per task in Models/AI Spans and cut 26.5% in v2
+  (Act 3 table, Screenshot 4).
 
 ## Reproduce it
 
@@ -119,5 +159,7 @@ python eval/run_eval.py --release v2-fixed --agent v2
 python demo/build_demo.py
 ```
 
-Fresh minimal harness written for this challenge; no prior open-source code
-adapted. Built with Sentry Agent Tracing and `muse-ember-1.1`.
+Fresh, minimal harness written for this challenge (core loop + tools +
+telemetry ≈ 370 lines; the v2 loop adds ~190); no prior open-source code
+adapted. If your agent's Tools tab looks suspiciously clean, open a
+Conversation and check whether anything ever actually finished.

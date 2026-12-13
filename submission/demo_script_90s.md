@@ -1,18 +1,22 @@
-# 90-second demo — shot list & voiceover
+# 90-second demo — shot list & voiceover (numbers are the real runs)
 
-Record: OBS/Loom. Windows: `Win+G` (Game Bar) or OBS. Show the live demo page
-first (zero-login), then Sentry. Numbers in [brackets] come from
-`eval/results/` full runs — fill from `demo/build_demo.py` output before recording.
+Record with OBS (free) or Win+G Game Bar. Open the live demo first:
+https://0dvsh0.github.io/dracy/ — then Sentry project `dport/dracy-agent`.
+Pause 1s on each screen; read the voiceover at natural pace (~150 wpm ≈ 225 words ≈ 90s).
 
 | Time | Screen | Voiceover |
 |---|---|---|
-| 0:00–0:08 | Demo hero + KPI cards | "I traced my open-weight coding agent with Sentry across 24 deterministic bug-fix tasks. Same model, same tasks — the only thing that changed between runs was what the first run's traces taught me." |
-| 0:08–0:20 | Sentry **Conversations**: one v1 task with a retry spiral | "In v1-baseline, each task is one Conversation. Here the agent fails the same edit, gets raw error text back, and re-sends the entire history — watch input tokens compound turn after turn." |
-| 0:20–0:32 | Sentry **Tools**: failed `execute_tool` spans | "The Tools tab isolates the broken calls: failed edits with error spans. In v1, all the model learns is a free-form string, so it repeats the identical call." |
-| 0:32–0:44 | Sentry **AI Spans waterfall** on that trace | "The waterfall shows why: chat, tool, chat, tool — and every chat now carries every previous raw `pytest -vv` dump. Latency and tokens grow because history grows." |
-| 0:44–0:58 | Demo bars: avg tokens/task v1 vs v2 | "So v2 changed three things, each mapped to a trace above: structured tool errors, deterministic pruning of tool output, and a retry circuit breaker with history compaction." |
-| 0:58–1:12 | Demo before/after table + explorer switching one task v1→v2 | "Same 24 tasks: pass rate [X% → Y%], average tokens per task [A → B], tool errors [C → D]. No new model, no bigger context — just fixes the traces demanded." |
-| 1:12–1:30 | Sentry **Models** view both releases + back to demo link | "Models view confirms it independently: [A] to [B] total tokens for muse-ember-1.1. The full before/after explorer is linked below — zero login, nothing to install. Every trace I showed is reproducible with two commands in the repo." |
+| 0:00–0:08 | Live demo hero + KPI cards | "I traced my open-weight coding agent with Sentry on 27 deterministic bug-fix tasks. Same model, same tasks, two releases — and the strangest result is in the Tools tab: zero failures. Let me show you why that's the problem." |
+| 0:08–0:22 | Sentry **Conversations** → `v1-baseline-012_retry_delay...` | "This conversation burned 80,535 tokens over 15 turns. At turn 6 the tests pass — then the agent 'hardens' the code for nine more turns and hits the turn cap unfinished. It still passed verification. Silent waste." |
+| 0:22–0:34 | Sentry **Tools** (filter release `v1-baseline`) | "Tools confirms it: 158 calls, zero errors, zero percent failure. A task that never finished produced no error span at all. If you only watch error rates, this agent looks healthy while spending a quarter of its budget on one six-line function." |
+| 0:34–0:47 | **AI Spans waterfall** on that trace | "The waterfall shows the mechanism: every turn re-sends the full history — diffs, test dumps, everything — so input tokens climb turn after turn. Not model verbosity. Harness history policy." |
+| 0:47–1:00 | Back to demo: token bars + table | "So v2 fixed only what the traces showed: finish-on-pass guidance, a no-progress circuit breaker, deterministic pruning of tool output, and structured errors instead of silent ok-spans." |
+| 1:00–1:16 | Demo explorer: switch `012_retry_delay` v1→v2 | "Same task in v2: 6 turns, 11,214 tokens, 22 seconds — and it finished. Across all 27 tasks: 307 thousand tokens down to 226 thousand, p95 latency 90 to 22 seconds. Pass rate stayed perfect in both — the waste was never capability, it was loop policy." |
+| 1:16–1:30 | Sentry **Models** view (per release) + demo URL on screen | "Models view confirms the delta independently for muse-ember-1.1. The explorer below is zero-login, reproduce everything with two commands from the repo — and if your Tools tab looks suspiciously clean, check whether anything actually finished." |
 
-On-screen text per shot: keep to release names + one number. End card:
-`v1-baseline vs v2-fixed · 24 tasks · repo + live demo links in the post`.
+End card (2s): `v1-baseline → v2-fixed · 27 tasks · −26.5% tokens · repo + live demo in the post`
+
+Recording checklist: mic check ✓ · Sentry filtered to the right release per shot ✓ ·
+hide other tabs/notifications (Win+D clean desktop) ✓ · demo page zoom 100% ✓ ·
+record, trim head/tail silence, export 1080p, upload (YouTube unlisted or Loom),
+paste embed/link at top of `submission/dev_post.md`.

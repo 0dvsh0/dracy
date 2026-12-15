@@ -1,35 +1,27 @@
-# Captured screenshots (final set, captured via the user's Edge session)
+# Captured screenshots (final set)
 
-Originals (full window) and `-post.jpg` crops (browser chrome/bookmarks removed):
+Real Sentry captures from project `dport/dracy-agent` (via the user's Edge
+session) plus captures of the Sentry-styled zero-login demo. Originals are full
+window; `-post.jpg` crops have browser chrome/bookmarks removed.
 
+## Used in `submission/dev_post.md`
+
+- `sentry-012-v1-conversation-post.jpg` — v1 task 012 conversation (15 LLM calls, 80K tokens, Errors 0)
+- `sentry-tools-dashboard.jpg` — Sentry Tools dashboard, **project-wide all runs** (454 tool calls, "No data to plot" for errors; v1 alone = 158 calls / 0 errors)
 - `sentry-agents-list-post.jpg` — Agents overview: cost/tools/runs widgets + conversations
-- `sentry-012-v1-conversation-post.jpg` — v1 012 conversation (15 calls, 80K tokens, Errors 0)
-- `sentry-012-v1-timeline-post.jpg` — v1 012 Timeline waterfall, per-turn tokens climbing
+- `sentry-012-v1-timeline-post.jpg` — v1 task 012 Timeline waterfall, per-call tokens climbing (rounded display values up to 17K)
+- `demo-sentry-style-hero.jpg` — new Sentry-landing-style zero-login demo hero (mock chart shows `965 → 17K`)
+- `demo-sentry-style-explorer.jpg` — zero-login per-task explorer, v1 vs v2 for 012_retry_delay with real verifier output
+
+## Additional captures / references
+
+- `sentry-012-v1-timeline-bottom-post.jpg`, `sentry-012-v1-timeline-end.jpg` — lower part of the v1 timeline
 - `sentry-012-v1-end3-post.jpg` — v1 012 mid-transcript + execute_tool span detail drawer
 - `sentry-llm-calls-post.jpg` — LLM Calls tab (muse-ember-1.1 rows)
 - `sentry-012-v2-conversation-post.jpg` — v2 012 conversation (6 calls, 11K, harness finish message)
-- `demo-hero-kpis.jpg`, `demo-bars-table.jpg`, `demo-explorer-012.jpg` — live demo captures
-- Recorded walkthrough: `submission/demo-90s.mp4` (96.7s, assembled from the captures above)
+- `demo-sentry-style-full.jpg`, `demo-mobile-top.jpg`, `demo-mobile-full.jpg` — full-page and mobile captures of the Sentry-styled demo
 
-# Sentry screenshots to capture (annotated callouts added in the post)
+## Video
 
-Filter every shot to the release named. Suggested frames:
-
-1. `01-conversations-v1-retry-spiral.png` — AI Agents → **Conversations**,
-   open `v1-baseline-012_retry_delay-cd22aa4a` (15 turns, 80,535 tokens):
-   annotate turn 6 passing tests, then turns 7–15 tinkering; per-turn tokens climbing.
-2. `02-tools-v1-broken-call.png` — **Tools**, release `v1-baseline`:
-   the aggregate (158 calls, 0% failure) IS the shot — annotate "zero errors
-   while conversation 012 never finished"; optionally add the v2 conversation
-   `v2-fixed-012_retry_delay-437a21ca` (6 turns, 11,214 tokens) beside it.
-3. `03-ai-spans-waterfall-v1.png` — **Explore → Traces → AI Spans** waterfall
-   for one v1 trace: annotate chat spans swelling as raw tool output is re-sent.
-4. `04-overview-models-v1-vs-v2.png` — **Models**, filter `release:v1-baseline`
-   then `release:v2-fixed` for `muse-ember-1.1` (note: the project also contains
-   earlier smoke runs, so annotate from the committed run exports —
-   307,130 vs 225,680 total tokens for the 27-task runs — or screenshot the
-   live demo's table at https://0dvsh0.github.io/dracy/ instead).
-
-CLI equivalents used during the build (for verification, not publication):
-`sentry agent-conversation list/view`, `sentry explore ... -F gen_ai.tool.name`,
-`-F gen_ai.request.model`, `-F gen_ai.agent.name`.
+- Final rendered video: `submission/demo-90s.mp4` — 83.73s (2512 frames @ 30fps), 1920×1080 H.264 + AAC, built with Remotion from the captures above and the live demo; shot list and honesty notes in `submission/demo_script_90s.md`.
+- QA stills extracted from the final MP4: `video/qa_frames/qa_*.png`.

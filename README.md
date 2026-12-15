@@ -62,7 +62,7 @@ src/agent_v2.py    trace-driven fixes only                        ~190 LOC
 eval/run_eval.py   sandbox -> agent -> hidden pytest verifier
 eval/tasks/        27 tasks (001-027)
 demo/              zero-login before/after Trace & Eval Explorer (also in docs/ for Pages)
-submission/        DEV post draft, 90s video script, screenshot shot list
+submission/        DEV post draft, 84s demo video + shot list, screenshots
 ```
 
 Attribution: fresh minimal harness written for this challenge; no prior

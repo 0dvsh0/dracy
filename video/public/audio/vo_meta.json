@@ -1,0 +1,910 @@
+{
+  "voice": "en-US-AndrewNeural",
+  "rate": "+22%",
+  "scenes": [
+    {
+      "id": "hook",
+      "text": "Every test passed. Zero errors. Yet one tiny function burned 80,535 tokens — a quarter of the budget. Same model, same 27 tasks, two releases.",
+      "duration": 9.864,
+      "words": [
+        {
+          "text": "Every",
+          "start": 0.1,
+          "end": 0.336
+        },
+        {
+          "text": "test",
+          "start": 0.346,
+          "end": 0.541
+        },
+        {
+          "text": "passed",
+          "start": 0.551,
+          "end": 0.879
+        },
+        {
+          "text": "Zero",
+          "start": 1.167,
+          "end": 1.556
+        },
+        {
+          "text": "errors",
+          "start": 1.566,
+          "end": 1.945
+        },
+        {
+          "text": "Yet",
+          "start": 2.243,
+          "end": 2.458
+        },
+        {
+          "text": "one",
+          "start": 2.468,
+          "end": 2.622
+        },
+        {
+          "text": "tiny",
+          "start": 2.632,
+          "end": 2.888
+        },
+        {
+          "text": "function",
+          "start": 2.898,
+          "end": 3.277
+        },
+        {
+          "text": "burned",
+          "start": 3.298,
+          "end": 3.585
+        },
+        {
+          "text": "80,535",
+          "start": 3.677,
+          "end": 5.286
+        },
+        {
+          "text": "tokens",
+          "start": 5.296,
+          "end": 5.726
+        },
+        {
+          "text": "a",
+          "start": 5.849,
+          "end": 5.89
+        },
+        {
+          "text": "quarter",
+          "start": 5.9,
+          "end": 6.228
+        },
+        {
+          "text": "of",
+          "start": 6.239,
+          "end": 6.29
+        },
+        {
+          "text": "the",
+          "start": 6.3,
+          "end": 6.361
+        },
+        {
+          "text": "budget",
+          "start": 6.372,
+          "end": 6.72
+        },
+        {
+          "text": "Same",
+          "start": 7.017,
+          "end": 7.273
+        },
+        {
+          "text": "model",
+          "start": 7.284,
+          "end": 7.55
+        },
+        {
+          "text": "same",
+          "start": 7.806,
+          "end": 7.98
+        },
+        {
+          "text": "27",
+          "start": 7.991,
+          "end": 8.441
+        },
+        {
+          "text": "tasks",
+          "start": 8.452,
+          "end": 8.861
+        },
+        {
+          "text": "two",
+          "start": 8.913,
+          "end": 9.066
+        },
+        {
+          "text": "releases",
+          "start": 9.077,
+          "end": 9.568
+        }
+      ]
+    },
+    {
+      "id": "smoking-gun",
+      "text": "Task 012: tests passed at turn six. Then nine more turns of hardening — hit the cap, unfinished. 80,535 tokens, 230 seconds.",
+      "duration": 9.216,
+      "words": [
+        {
+          "text": "Task",
+          "start": 0.1,
+          "end": 0.407
+        },
+        {
+          "text": "012",
+          "start": 0.418,
+          "end": 0.981
+        },
+        {
+          "text": "tests",
+          "start": 1.227,
+          "end": 1.463
+        },
+        {
+          "text": "passed",
+          "start": 1.473,
+          "end": 1.76
+        },
+        {
+          "text": "at",
+          "start": 1.77,
+          "end": 1.821
+        },
+        {
+          "text": "turn",
+          "start": 1.832,
+          "end": 2.057
+        },
+        {
+          "text": "six",
+          "start": 2.067,
+          "end": 2.508
+        },
+        {
+          "text": "Then",
+          "start": 2.796,
+          "end": 3.001
+        },
+        {
+          "text": "nine",
+          "start": 3.011,
+          "end": 3.226
+        },
+        {
+          "text": "more",
+          "start": 3.236,
+          "end": 3.37
+        },
+        {
+          "text": "turns",
+          "start": 3.38,
+          "end": 3.636
+        },
+        {
+          "text": "of",
+          "start": 3.646,
+          "end": 3.708
+        },
+        {
+          "text": "hardening",
+          "start": 3.718,
+          "end": 4.107
+        },
+        {
+          "text": "hit",
+          "start": 4.169,
+          "end": 4.282
+        },
+        {
+          "text": "the",
+          "start": 4.292,
+          "end": 4.363
+        },
+        {
+          "text": "cap",
+          "start": 4.374,
+          "end": 4.671
+        },
+        {
+          "text": "unfinished",
+          "start": 4.948,
+          "end": 5.368
+        },
+        {
+          "text": "80,535",
+          "start": 5.665,
+          "end": 7.273
+        },
+        {
+          "text": "tokens",
+          "start": 7.284,
+          "end": 7.693
+        },
+        {
+          "text": "230 seconds",
+          "start": 7.775,
+          "end": 8.923
+        }
+      ]
+    },
+    {
+      "id": "tools-trap",
+      "text": "The Tools dashboard stays silent: zero tool errors. A capped run never throws. Nothing turns red. Everything stays green.",
+      "duration": 7.008,
+      "words": [
+        {
+          "text": "The",
+          "start": 0.1,
+          "end": 0.264
+        },
+        {
+          "text": "Tools",
+          "start": 0.274,
+          "end": 0.53
+        },
+        {
+          "text": "dashboard",
+          "start": 0.541,
+          "end": 0.981
+        },
+        {
+          "text": "stays",
+          "start": 0.991,
+          "end": 1.268
+        },
+        {
+          "text": "silent",
+          "start": 1.278,
+          "end": 1.657
+        },
+        {
+          "text": "zero",
+          "start": 1.914,
+          "end": 2.17
+        },
+        {
+          "text": "tool",
+          "start": 2.18,
+          "end": 2.426
+        },
+        {
+          "text": "errors",
+          "start": 2.436,
+          "end": 2.805
+        },
+        {
+          "text": "A",
+          "start": 3.093,
+          "end": 3.247
+        },
+        {
+          "text": "capped",
+          "start": 3.257,
+          "end": 3.482
+        },
+        {
+          "text": "run",
+          "start": 3.493,
+          "end": 3.677
+        },
+        {
+          "text": "never",
+          "start": 3.687,
+          "end": 3.872
+        },
+        {
+          "text": "throws",
+          "start": 3.882,
+          "end": 4.302
+        },
+        {
+          "text": "Nothing",
+          "start": 4.599,
+          "end": 4.917
+        },
+        {
+          "text": "turns",
+          "start": 4.927,
+          "end": 5.204
+        },
+        {
+          "text": "red",
+          "start": 5.214,
+          "end": 5.48
+        },
+        {
+          "text": "Everything",
+          "start": 5.777,
+          "end": 6.167
+        },
+        {
+          "text": "stays",
+          "start": 6.177,
+          "end": 6.413
+        },
+        {
+          "text": "green",
+          "start": 6.423,
+          "end": 6.7
+        }
+      ]
+    },
+    {
+      "id": "staircase",
+      "text": "The timeline shows why. Every turn resends full history, so calls balloon — 965 tokens up to 17,000. History policy, not verbosity.",
+      "duration": 8.976,
+      "words": [
+        {
+          "text": "The",
+          "start": 0.1,
+          "end": 0.254
+        },
+        {
+          "text": "timeline",
+          "start": 0.264,
+          "end": 0.643
+        },
+        {
+          "text": "shows",
+          "start": 0.653,
+          "end": 0.92
+        },
+        {
+          "text": "why",
+          "start": 0.93,
+          "end": 1.155
+        },
+        {
+          "text": "Every",
+          "start": 1.443,
+          "end": 1.72
+        },
+        {
+          "text": "turn",
+          "start": 1.73,
+          "end": 1.966
+        },
+        {
+          "text": "resends",
+          "start": 1.976,
+          "end": 2.294
+        },
+        {
+          "text": "full",
+          "start": 2.304,
+          "end": 2.458
+        },
+        {
+          "text": "history",
+          "start": 2.468,
+          "end": 2.878
+        },
+        {
+          "text": "so",
+          "start": 3.124,
+          "end": 3.236
+        },
+        {
+          "text": "calls",
+          "start": 3.247,
+          "end": 3.503
+        },
+        {
+          "text": "balloon",
+          "start": 3.513,
+          "end": 3.841
+        },
+        {
+          "text": "965",
+          "start": 4.148,
+          "end": 5.275
+        },
+        {
+          "text": "tokens",
+          "start": 5.286,
+          "end": 5.634
+        },
+        {
+          "text": "up",
+          "start": 5.644,
+          "end": 5.726
+        },
+        {
+          "text": "to",
+          "start": 5.736,
+          "end": 5.798
+        },
+        {
+          "text": "17,000",
+          "start": 5.808,
+          "end": 6.689
+        },
+        {
+          "text": "History",
+          "start": 6.986,
+          "end": 7.325
+        },
+        {
+          "text": "policy",
+          "start": 7.335,
+          "end": 7.816
+        },
+        {
+          "text": "not",
+          "start": 8.042,
+          "end": 8.154
+        },
+        {
+          "text": "verbosity",
+          "start": 8.165,
+          "end": 8.667
+        }
+      ]
+    },
+    {
+      "id": "fixes",
+      "text": "V2 fixed only what the traces proved: finish on pass, a no-progress circuit breaker, deterministic output pruning, and real error spans.",
+      "duration": 7.416,
+      "words": [
+        {
+          "text": "V2",
+          "start": 0.1,
+          "end": 0.459
+        },
+        {
+          "text": "fixed",
+          "start": 0.469,
+          "end": 0.766
+        },
+        {
+          "text": "only",
+          "start": 0.807,
+          "end": 1.002
+        },
+        {
+          "text": "what",
+          "start": 1.012,
+          "end": 1.125
+        },
+        {
+          "text": "the",
+          "start": 1.135,
+          "end": 1.196
+        },
+        {
+          "text": "traces",
+          "start": 1.207,
+          "end": 1.575
+        },
+        {
+          "text": "proved",
+          "start": 1.586,
+          "end": 1.934
+        },
+        {
+          "text": "finish",
+          "start": 2.272,
+          "end": 2.467
+        },
+        {
+          "text": "on",
+          "start": 2.477,
+          "end": 2.579
+        },
+        {
+          "text": "pass",
+          "start": 2.59,
+          "end": 3.061
+        },
+        {
+          "text": "a",
+          "start": 3.225,
+          "end": 3.245
+        },
+        {
+          "text": "no-progress",
+          "start": 3.256,
+          "end": 3.778
+        },
+        {
+          "text": "circuit",
+          "start": 3.789,
+          "end": 4.086
+        },
+        {
+          "text": "breaker",
+          "start": 4.096,
+          "end": 4.444
+        },
+        {
+          "text": "deterministic",
+          "start": 4.659,
+          "end": 5.223
+        },
+        {
+          "text": "output",
+          "start": 5.243,
+          "end": 5.541
+        },
+        {
+          "text": "pruning",
+          "start": 5.551,
+          "end": 5.889
+        },
+        {
+          "text": "and",
+          "start": 6.145,
+          "end": 6.248
+        },
+        {
+          "text": "real",
+          "start": 6.258,
+          "end": 6.463
+        },
+        {
+          "text": "error",
+          "start": 6.473,
+          "end": 6.668
+        },
+        {
+          "text": "spans",
+          "start": 6.678,
+          "end": 7.108
+        }
+      ]
+    },
+    {
+      "id": "v2-proof",
+      "text": "Same task on v2: turns drop from 15 to 6. Tokens fall to 11,214 — down 86 percent. Latency drops to 22 seconds. And this time, it finished.",
+      "duration": 10.68,
+      "words": [
+        {
+          "text": "Same",
+          "start": 0.1,
+          "end": 0.397
+        },
+        {
+          "text": "task",
+          "start": 0.407,
+          "end": 0.653
+        },
+        {
+          "text": "on",
+          "start": 0.664,
+          "end": 0.745
+        },
+        {
+          "text": "v2",
+          "start": 0.756,
+          "end": 1.125
+        },
+        {
+          "text": "turns",
+          "start": 1.422,
+          "end": 1.668
+        },
+        {
+          "text": "drop",
+          "start": 1.678,
+          "end": 1.903
+        },
+        {
+          "text": "from",
+          "start": 1.914,
+          "end": 2.026
+        },
+        {
+          "text": "15",
+          "start": 2.036,
+          "end": 2.416
+        },
+        {
+          "text": "to",
+          "start": 2.426,
+          "end": 2.487
+        },
+        {
+          "text": "6",
+          "start": 2.498,
+          "end": 2.918
+        },
+        {
+          "text": "Tokens",
+          "start": 3.206,
+          "end": 3.595
+        },
+        {
+          "text": "fall",
+          "start": 3.605,
+          "end": 3.841
+        },
+        {
+          "text": "to",
+          "start": 3.851,
+          "end": 3.943
+        },
+        {
+          "text": "11,214",
+          "start": 3.954,
+          "end": 5.521
+        },
+        {
+          "text": "down",
+          "start": 5.798,
+          "end": 6.023
+        },
+        {
+          "text": "86 percent",
+          "start": 6.044,
+          "end": 6.833
+        },
+        {
+          "text": "Latency",
+          "start": 7.13,
+          "end": 7.55
+        },
+        {
+          "text": "drops",
+          "start": 7.56,
+          "end": 7.837
+        },
+        {
+          "text": "to",
+          "start": 7.847,
+          "end": 7.919
+        },
+        {
+          "text": "22 seconds",
+          "start": 7.929,
+          "end": 8.82
+        },
+        {
+          "text": "And",
+          "start": 9.118,
+          "end": 9.271
+        },
+        {
+          "text": "this",
+          "start": 9.282,
+          "end": 9.415
+        },
+        {
+          "text": "time",
+          "start": 9.425,
+          "end": 9.722
+        },
+        {
+          "text": "it",
+          "start": 9.948,
+          "end": 9.989
+        },
+        {
+          "text": "finished",
+          "start": 9.999,
+          "end": 10.388
+        }
+      ]
+    },
+    {
+      "id": "totals",
+      "text": "Across 27 tasks, tokens fell from 307,130 to 225,680 — down 26.5 percent. P95 latency dropped from 90 seconds to 22 — down 75.7 percent. Pass rate held at 100 percent. Try the zero-login explorer — and if your Tools tab is green, check whether your agent finished.",
+      "duration": 19.992,
+      "words": [
+        {
+          "text": "Across",
+          "start": 0.1,
+          "end": 0.479
+        },
+        {
+          "text": "27",
+          "start": 0.489,
+          "end": 0.95
+        },
+        {
+          "text": "tasks",
+          "start": 0.961,
+          "end": 1.422
+        },
+        {
+          "text": "tokens",
+          "start": 1.586,
+          "end": 1.903
+        },
+        {
+          "text": "fell",
+          "start": 1.914,
+          "end": 2.118
+        },
+        {
+          "text": "from",
+          "start": 2.129,
+          "end": 2.262
+        },
+        {
+          "text": "307,130",
+          "start": 2.272,
+          "end": 4.168
+        },
+        {
+          "text": "to",
+          "start": 4.178,
+          "end": 4.239
+        },
+        {
+          "text": "225,680",
+          "start": 4.25,
+          "end": 6.452
+        },
+        {
+          "text": "down",
+          "start": 6.668,
+          "end": 6.862
+        },
+        {
+          "text": "26.5 percent",
+          "start": 6.873,
+          "end": 8.245
+        },
+        {
+          "text": "P95",
+          "start": 8.534,
+          "end": 9.282
+        },
+        {
+          "text": "latency",
+          "start": 9.292,
+          "end": 9.702
+        },
+        {
+          "text": "dropped",
+          "start": 9.712,
+          "end": 9.999
+        },
+        {
+          "text": "from",
+          "start": 10.009,
+          "end": 10.132
+        },
+        {
+          "text": "90 seconds",
+          "start": 10.142,
+          "end": 10.777
+        },
+        {
+          "text": "to",
+          "start": 10.788,
+          "end": 10.849
+        },
+        {
+          "text": "22",
+          "start": 10.859,
+          "end": 11.382
+        },
+        {
+          "text": "down",
+          "start": 11.618,
+          "end": 11.823
+        },
+        {
+          "text": "75.7 percent",
+          "start": 11.833,
+          "end": 13.339
+        },
+        {
+          "text": "Pass",
+          "start": 13.636,
+          "end": 13.913
+        },
+        {
+          "text": "rate",
+          "start": 13.923,
+          "end": 14.097
+        },
+        {
+          "text": "held",
+          "start": 14.107,
+          "end": 14.302
+        },
+        {
+          "text": "at",
+          "start": 14.312,
+          "end": 14.394
+        },
+        {
+          "text": "100 percent",
+          "start": 14.405,
+          "end": 15.163
+        },
+        {
+          "text": "Try",
+          "start": 15.46,
+          "end": 15.665
+        },
+        {
+          "text": "the",
+          "start": 15.675,
+          "end": 15.747
+        },
+        {
+          "text": "zero-login",
+          "start": 15.757,
+          "end": 16.3
+        },
+        {
+          "text": "explorer",
+          "start": 16.31,
+          "end": 16.751
+        },
+        {
+          "text": "and",
+          "start": 16.966,
+          "end": 17.027
+        },
+        {
+          "text": "if",
+          "start": 17.038,
+          "end": 17.109
+        },
+        {
+          "text": "your",
+          "start": 17.12,
+          "end": 17.202
+        },
+        {
+          "text": "Tools",
+          "start": 17.212,
+          "end": 17.488
+        },
+        {
+          "text": "tab",
+          "start": 17.499,
+          "end": 17.693
+        },
+        {
+          "text": "is",
+          "start": 17.704,
+          "end": 17.806
+        },
+        {
+          "text": "green",
+          "start": 17.816,
+          "end": 18.154
+        },
+        {
+          "text": "check",
+          "start": 18.472,
+          "end": 18.698
+        },
+        {
+          "text": "whether",
+          "start": 18.708,
+          "end": 18.913
+        },
+        {
+          "text": "your",
+          "start": 18.923,
+          "end": 19.066
+        },
+        {
+          "text": "agent",
+          "start": 19.077,
+          "end": 19.323
+        },
+        {
+          "text": "finished",
+          "start": 19.333,
+          "end": 19.691
+        }
+      ]
+    }
+  ]
+}

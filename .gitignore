@@ -5,3 +5,7 @@ __pycache__/
 eval/results/*.json
 !eval/results/.gitkeep
 !eval/results/comparison.json
+!eval/results/v1-baseline-20261213T045259Z.json
+!eval/results/v2-fixed-20261213T045918Z.json
+video/node_modules/
+video/out/

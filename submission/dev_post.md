@@ -7,9 +7,9 @@ canonical_url:
 
 # I Traced My Open-Weight Coding Agent with Sentry and Cut Token Waste by 26.5% — Even Though Nothing Was Failing
 
-[90-SECOND DEMO VIDEO — embed the recorded walkthrough here before publishing]
+[![Watch the 84-second demo — every scene built from real Sentry traces and the live explorer](screenshots/demo-sentry-style-hero.jpg)](https://github.com/0dvsh0/dracy/raw/master/submission/demo-90s.mp4)
 
-**Live zero-login demo:** https://0dvsh0.github.io/dracy/ · **Code:** https://github.com/0dvsh0/dracy
+**84-second demo video (1080p):** [download / watch the MP4](https://github.com/0dvsh0/dracy/raw/master/submission/demo-90s.mp4) · **Live zero-login demo:** https://0dvsh0.github.io/dracy/ · **Code:** https://github.com/0dvsh0/dracy
 
 The strangest finding in this project is in the Tools tab: **0% failures.**
 No exceptions, no red spans — and yet one conversation burned 80,535 tokens,
@@ -52,7 +52,7 @@ traces pointed).
 
 ### Conversations: the task that wouldn't end
 
-![Conversations view for 012_retry_delay, v1: 15 turns, tokens climbing per turn](submission/screenshots/sentry-012-v1-conversation-post.jpg)
+![Conversations view for 012_retry_delay, v1: 15 turns, tokens climbing per turn](screenshots/sentry-012-v1-conversation-post.jpg)
 
 Conversation `v1-baseline-012_retry_delay-cd22aa4a` is the smoking gun.
 Turn 6 runs `run_pytest`: smoke tests pass. A sane agent stops. This one
@@ -62,16 +62,21 @@ It hits `max_turns` **unfinished** (`finished=False` in the run export),
 yet the hidden verifier passes, so from the outside: success.
 
 The cost is in the AI Spans waterfall. Every turn re-sends the entire
-history — task text, every previous edit diff, every test dump — so input
-tokens per turn climb from ~1k to 3–9k, and reasoning-heavy output tokens
-(38,811 on this task alone) pile up on top. Total: **80,535 tokens, 230
+history — task text, every previous edit diff, every test dump — so tokens
+per LLM call climb from 965 to a 17K peak on call 12 (the timeline's rounded
+display values; the exact run total is 80,535, including 38,811 output
+tokens on this task alone). Total: **80,535 tokens, 230
 seconds, for a six-line exponential-backoff function.** Median task in the
 same run: 7,195 tokens. This one task is 26% of the entire baseline's token
 spend.
 
 ### Tools: the silence itself
 
-![Agents overview with Tool Calls widget, all runs](submission/screenshots/sentry-agents-list-post.jpg)
+![Sentry Tools dashboard, project-wide across all runs: 454 tool calls, "No data to plot" for tool errors](screenshots/sentry-tools-dashboard.jpg)
+
+*Sentry Tools dashboard (project-wide across all instrumented runs): 454 tool calls, zero tool errors. The v1 baseline alone accounts for 158 of those calls, also with 0 errors.*
+
+![Agents overview with Tool Calls widget, all runs](screenshots/sentry-agents-list-post.jpg)
 
 Across 158 v1 tool calls there was not one exception — three deliberately
 ambiguous tasks (identical lines in four discount functions, a
@@ -87,7 +92,7 @@ the compounding half of the story: `002_text_stats` (23,549 tokens, 90s)
 re-reads a 23-case verbose suite and re-sends raw `pytest -vv` dumps every
 turn. Nothing is "broken" — history policy is just expensive.
 
-![Timeline waterfall for a v1 conversation showing chat spans growing as output accumulates](submission/screenshots/sentry-012-v1-timeline-post.jpg)
+![Timeline waterfall for a v1 conversation showing chat spans growing as output accumulates](screenshots/sentry-012-v1-timeline-post.jpg)
 
 Baseline aggregates (`v1-baseline`, 27 tasks): **27/27 passed**, 307,130
 total tokens (avg 8,387 in / 2,988 out per task), p95 latency 90.0s.
@@ -127,13 +132,13 @@ run files committed/summarized in the repo, not cherry-picked bests.
 | Avg turns / task | 5.59 | 5.26 | −5.9% |
 | Tool calls (exceptions) | 158 (0) | 148 (0) | −10 calls |
 
-![Before/after token bars and table from the live demo explorer](submission/screenshots/demo-bars-table.jpg)
+![The Sentry-styled zero-login explorer showing 012_retry_delay v1 vs v2 with real verifier output](screenshots/demo-sentry-style-explorer.jpg)
 
 Task 012 alone: 15 → 6 turns, 80,535 → 11,214 tokens (−86%), 230s → 22s —
 and it *finished* this time. Note what didn't move: pass rate. It was
 already 100%; the tasks were never too hard for the model. The waste was
 never capability. It was loop policy — and loop policy is exactly what
-traces expose best. The live explorer at the top lets you flip any task
+traces expose best. The live zero-login explorer linked above lets you flip any task
 between releases and inspect its scrubbed run record.
 
 ## Bonus checklist
